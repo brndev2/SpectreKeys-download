@@ -208,31 +208,41 @@ function Install-ModuleDlls {
         $nestedConfig = Join-Path $steamRoot 'greentools\greentools.toml'
         if (Test-Path -LiteralPath $nestedConfig) { $configPath = $nestedConfig }
         $oldConfig = Join-Path $steamRoot 'opensteamtool.toml'
-        if (Test-Path -LiteralPath $configPath) {
-            $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8
-        } elseif (Test-Path -LiteralPath $oldConfig) {
-            $config = Get-Content -LiteralPath $oldConfig -Raw -Encoding UTF8
-        } else { $config = '' }
+        $config = @'
+[log]
+level = "info"
 
-        $defaults = @(
-            @('log', 'level', '"info"'),
-            @('manifest', 'url', '"manifestdex"'),
-            @('manifest', 'timeout_resolve_ms', '5000'),
-            @('manifest', 'timeout_connect_ms', '5000'),
-            @('manifest', 'timeout_send_ms', '10000'),
-            @('manifest', 'timeout_recv_ms', '10000'),
-            @('lua', 'paths', '["config/stplug-in", "config/lua"]'),
-            @('stats', 'enable_api', 'true'),
-            @('cloud', 'enabled', 'true'),
-            @('inject', 'path', '"OnlineFix.dll"'),
-            @('inject', 'when_cmdline', '"-onlinefix"'),
-            @('update', 'enabled', 'false'),
-            @('cef', 'enable_debugging', 'true'),
-            @('cef', 'devtools_port', '27183')
-        )
-        foreach ($item in $defaults) { $config = Set-TomlDefault $config $item[0] $item[1] $item[2] }
-        # Force this value even if an older TOML already has enabled = true.
-        $config = Set-TomlValue $config 'update' 'enabled' 'false'
+[manifest]
+url = "manifestdex"
+timeout_resolve_ms = 5000
+timeout_connect_ms = 5000
+timeout_send_ms = 10000
+timeout_recv_ms = 10000
+
+[lua]
+paths = ["config/stplug-in", "config/lua"]
+
+[stats]
+enable_api = true
+
+[cloud]
+enabled = true
+
+[inject]
+path = "OnlineFix.dll"
+when_cmdline = "-onlinefix"
+
+[update]
+enabled = false
+
+[cef]
+enable_debugging = false
+devtools_port = 27183
+
+[collection]
+dynamic = false
+name = "Spectre"
+'@
 
         [IO.Directory]::CreateDirectory($backup) | Out-Null
         foreach ($relative in $tracked) {
