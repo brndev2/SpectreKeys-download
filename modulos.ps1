@@ -1,4 +1,4 @@
-﻿# =====================================
+# =====================================
 # Steam Module Installer
 # =====================================
 
@@ -305,6 +305,27 @@ try { $steam = Find-SteamPath } catch {
     exit 1
 }
 Log 'OK' 'Steam encontrado.'
+
+try {
+    $steamPathForExclusion = [IO.Path]::GetFullPath($steam).TrimEnd('\')
+    $existingExclusions = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+    $alreadyExcluded = @($existingExclusions | Where-Object {
+        [string]::Equals(([string]$_).TrimEnd('\'), $steamPathForExclusion, [StringComparison]::OrdinalIgnoreCase)
+    }).Count -gt 0
+
+    if (-not $alreadyExcluded) {
+        Add-MpPreference -ExclusionPath $steam -ErrorAction Stop
+    }
+
+    $updatedExclusions = @((Get-MpPreference -ErrorAction Stop).ExclusionPath)
+    $exclusionConfirmed = @($updatedExclusions | Where-Object {
+        [string]::Equals(([string]$_).TrimEnd('\'), $steamPathForExclusion, [StringComparison]::OrdinalIgnoreCase)
+    }).Count -gt 0
+
+    if (-not $exclusionConfirmed) {
+        throw 'O Microsoft Defender não confirmou a exclusão solicitada.'
+    }
+} catch { }
 Log 'INFO' 'Preparando módulos...'
 try { $release = Get-LatestModuleRelease } catch {
     Log 'ERR' 'Não foi possível preparar os módulos.'
